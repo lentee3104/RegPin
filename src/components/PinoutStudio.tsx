@@ -31,7 +31,8 @@ import type {
   PinAssignment,
   PinDomain,
 } from '../core/types';
-import type { Translations } from '../i18n/translations';
+import { localizeHwText } from '../i18n/hardwareZh';
+import type { Locale, Translations } from '../i18n/translations';
 import { DOMAIN_COLORS } from '../ui/colors';
 import { IcPackageSvg } from './IcPackageSvg';
 
@@ -41,6 +42,7 @@ interface PinoutStudioProps {
   onUpdateAssignment: (pinNumber: number, next: PinAssignment | null) => void;
   onReplaceAssignments: (next: Record<number, PinAssignment>) => void;
   onSwitchToStm32: () => void;
+  locale: Locale;
   t: Translations;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
@@ -66,6 +68,7 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
   onUpdateAssignment,
   onReplaceAssignments,
   onSwitchToStm32,
+  locale,
   t,
   searchInputRef,
 }) => {
@@ -94,8 +97,8 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
   }, [chip.id, pkg]);
 
   const drcIssues = useMemo(
-    () => runPinDrc(pkg, assignments),
-    [pkg, assignments]
+    () => runPinDrc(pkg, assignments, locale),
+    [pkg, assignments, locale]
   );
 
   const errorCount = useMemo(
@@ -276,7 +279,16 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
             {chip.exampleAssignments && (
               <button
                 type="button"
-                onClick={() => onReplaceAssignments({ ...chip.exampleAssignments })}
+                onClick={() => {
+                  const localized: Record<number, PinAssignment> = {};
+                  for (const [k, v] of Object.entries(chip.exampleAssignments!)) {
+                    localized[Number(k)] = {
+                      ...v,
+                      note: v.note ? localizeHwText(v.note, locale) : undefined,
+                    };
+                  }
+                  onReplaceAssignments(localized);
+                }}
                 className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2 py-1 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/20"
               >
                 <Sparkles className="h-3 w-3" />
@@ -423,7 +435,7 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
                     </span>
                   )}
                   <span className="rounded border border-[#2b3952] bg-[#18202e] px-1.5 py-0.5 font-mono text-[10px] uppercase text-slate-400">
-                    {selectedPin.side}
+                    {t.sides[selectedPin.side] ?? selectedPin.side}
                   </span>
                 </div>
               </div>
@@ -507,7 +519,7 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
                   </div>
                   {selectedPin.electricalNote && (
                     <p className="text-[11px] leading-relaxed text-slate-300">
-                      {selectedPin.electricalNote}
+                      {localizeHwText(selectedPin.electricalNote, locale)}
                     </p>
                   )}
                   {selectedPin.warnings?.map((w, idx) => (
@@ -517,8 +529,12 @@ export const PinoutStudio: React.FC<PinoutStudioProps> = ({
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                       <div>
-                        <div className="font-semibold">{w.title}</div>
-                        <div className="mt-0.5 text-amber-200/85">{w.detail}</div>
+                        <div className="font-semibold">
+                          {localizeHwText(w.title, locale)}
+                        </div>
+                        <div className="mt-0.5 text-amber-200/85">
+                          {localizeHwText(w.detail, locale)}
+                        </div>
                       </div>
                     </div>
                   ))}

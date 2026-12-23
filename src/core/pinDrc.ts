@@ -4,6 +4,8 @@ import type {
   PinAssignment,
   PinDef,
 } from './types';
+import { localizeHwText } from '../i18n/hardwareZh';
+import type { Locale } from '../i18n/translations';
 
 const VALID_C_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -13,10 +15,12 @@ const VALID_C_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
  */
 export function runPinDrc(
   pkg: PackageSpec | undefined,
-  assignments: Record<number, PinAssignment>
+  assignments: Record<number, PinAssignment>,
+  locale: Locale = 'en'
 ): DrcIssue[] {
   if (!pkg) return [];
 
+  const isZh = locale === 'zh';
   const issues: DrcIssue[] = [];
   const pinByNumber = new Map<number, PinDef>();
   for (const pin of pkg.pins) {
@@ -58,8 +62,12 @@ export function runPinDrc(
           severity: 'warning',
           pinNumbers: [pin.number],
           netLabel: trimmedNet,
-          title: `Non-C identifier "${trimmedNet}" on Pin ${pin.designator}`,
-          detail: `Net label "${trimmedNet}" contains characters invalid in C macros; board_pins.h export will sanitize it.`,
+          title: isZh
+            ? `引脚 #${pin.designator} 的网络名 "${trimmedNet}" 不符合 C 标识符规范`
+            : `Non-C identifier "${trimmedNet}" on Pin ${pin.designator}`,
+          detail: isZh
+            ? `网络名 "${trimmedNet}" 包含 C 语言宏非法字符，导出 board_pins.h 时将自动净化替换。`
+            : `Net label "${trimmedNet}" contains characters invalid in C macros; board_pins.h export will sanitize it.`,
         });
       }
 
@@ -78,6 +86,7 @@ export function runPinDrc(
     // 3. Hardware pin constraint warnings (Strapping, Debug, Oscillator, Flash, RTC limit, Reserved)
     if (pin.warnings && pin.warnings.length > 0) {
       for (const warn of pin.warnings) {
+        const localizedDetail = localizeHwText(warn.detail, locale);
         if (warn.kind === 'debug') {
           // Only warn when user repurposes a debug pin away from debug function
           const isStillDebug = selectedFnObj?.domain === 'debug';
@@ -89,8 +98,10 @@ export function runPinDrc(
               pinNumbers: [pin.number],
               signal: assign.selectedFunction,
               netLabel: trimmedNet || undefined,
-              title: `Debug interface pin ${pin.name} (Pin ${pin.designator}) repurposed`,
-              detail: warn.detail,
+              title: isZh
+                ? `调试接口引脚 ${pin.name}（Pin #${pin.designator}）被复用占用`
+                : `Debug interface pin ${pin.name} (Pin ${pin.designator}) repurposed`,
+              detail: localizedDetail,
             });
           }
         } else if (warn.kind === 'strapping') {
@@ -101,8 +112,10 @@ export function runPinDrc(
             pinNumbers: [pin.number],
             signal: assign.selectedFunction,
             netLabel: trimmedNet || undefined,
-            title: `Boot strapping pin ${pin.name} (Pin ${pin.designator}) assigned`,
-            detail: warn.detail,
+            title: isZh
+              ? `启动配置脚 (Strapping) ${pin.name}（Pin #${pin.designator}）已分配`
+              : `Boot strapping pin ${pin.name} (Pin ${pin.designator}) assigned`,
+            detail: localizedDetail,
           });
         } else if (warn.kind === 'osc') {
           const isStillClock = selectedFnObj?.domain === 'clock';
@@ -114,8 +127,10 @@ export function runPinDrc(
               pinNumbers: [pin.number],
               signal: assign.selectedFunction,
               netLabel: trimmedNet || undefined,
-              title: `External crystal pin ${pin.name} (Pin ${pin.designator}) used as GPIO`,
-              detail: warn.detail,
+              title: isZh
+                ? `外部晶振引脚 ${pin.name}（Pin #${pin.designator}）被用作 GPIO`
+                : `External crystal pin ${pin.name} (Pin ${pin.designator}) used as GPIO`,
+              detail: localizedDetail,
             });
           }
         } else if (warn.kind === 'flash') {
@@ -126,8 +141,10 @@ export function runPinDrc(
             pinNumbers: [pin.number],
             signal: assign.selectedFunction,
             netLabel: trimmedNet || undefined,
-            title: `Internal SPI flash pin ${pin.name} (Pin ${pin.designator}) conflict`,
-            detail: warn.detail,
+            title: isZh
+              ? `片内 SPI Flash 专用脚 ${pin.name}（Pin #${pin.designator}）冲突`
+              : `Internal SPI flash pin ${pin.name} (Pin ${pin.designator}) conflict`,
+            detail: localizedDetail,
           });
         } else if (warn.kind === 'rtc_limit') {
           issues.push({
@@ -137,8 +154,10 @@ export function runPinDrc(
             pinNumbers: [pin.number],
             signal: assign.selectedFunction,
             netLabel: trimmedNet || undefined,
-            title: `RTC backup domain current limit on ${pin.name} (Pin ${pin.designator})`,
-            detail: warn.detail,
+            title: isZh
+              ? `RTC 备份域引脚 ${pin.name}（Pin #${pin.designator}）存在 3 mA 限流约束`
+              : `RTC backup domain current limit on ${pin.name} (Pin ${pin.designator})`,
+            detail: localizedDetail,
           });
         } else if (warn.kind === 'reserved') {
           issues.push({
@@ -147,8 +166,10 @@ export function runPinDrc(
             severity: 'error',
             pinNumbers: [pin.number],
             netLabel: trimmedNet || undefined,
-            title: `Reserved / NC pin ${pin.name} (Pin ${pin.designator}) should not be driven`,
-            detail: warn.detail,
+            title: isZh
+              ? `保留 / 悬空脚 ${pin.name}（Pin #${pin.designator}）严禁驱动或接线`
+              : `Reserved / NC pin ${pin.name} (Pin ${pin.designator}) should not be driven`,
+            detail: localizedDetail,
           });
         }
       }
@@ -170,8 +191,12 @@ export function runPinDrc(
         severity: 'error',
         pinNumbers: pinNums,
         signal,
-        title: `Duplicate peripheral signal "${signal}" mapped to ${pinNums.length} pins`,
-        detail: `Signal ${signal} is assigned simultaneously to ${pinLabels}. A peripheral channel can only be routed to one physical pin mapping at a time.`,
+        title: isZh
+          ? `外设信号 "${signal}" 重复映射到 ${pinNums.length} 个引脚`
+          : `Duplicate peripheral signal "${signal}" mapped to ${pinNums.length} pins`,
+        detail: isZh
+          ? `信号 ${signal} 同时分配给了 ${pinLabels}。同一外设通道在同一时刻只能路由至单个物理引脚映射。`
+          : `Signal ${signal} is assigned simultaneously to ${pinLabels}. A peripheral channel can only be routed to one physical pin mapping at a time.`,
       });
     }
   }
@@ -191,8 +216,12 @@ export function runPinDrc(
         severity: 'warning',
         pinNumbers: pinNums,
         netLabel: netUpper,
-        title: `Duplicate net label "${netUpper}" on pins ${pinLabels}`,
-        detail: `Multiple signal pins share net label "${netUpper}". Verify that electrical contention will not occur and that C macro names stay distinct.`,
+        title: isZh
+          ? `多个引脚重复使用网络名 "${netUpper}"（${pinLabels}）`
+          : `Duplicate net label "${netUpper}" on pins ${pinLabels}`,
+        detail: isZh
+          ? `多个信号引脚共用了网络名 "${netUpper}"，请确认硬件无电平冲突且 C 宏定义不重名。`
+          : `Multiple signal pins share net label "${netUpper}". Verify that electrical contention will not occur and that C macro names stay distinct.`,
       });
     }
   }

@@ -32,7 +32,8 @@ import type {
   RegisterDef,
   RegisterField,
 } from '../core/types';
-import type { Translations } from '../i18n/translations';
+import { localizeHwText, localizeNumericError } from '../i18n/hardwareZh';
+import type { Locale, Translations } from '../i18n/translations';
 import { ACCESS_BADGE_STYLES, getFieldColor } from '../ui/colors';
 import { BitGrid } from './BitGrid';
 
@@ -40,6 +41,7 @@ interface RegisterWorkbenchProps {
   chip: ChipDefinition;
   registerValues: Record<string, number>;
   onChangeRegisterValue: (regKey: string, nextValue: number) => void;
+  locale: Locale;
   t: Translations;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
   diffMode: boolean;
@@ -58,6 +60,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
   chip,
   registerValues,
   onChangeRegisterValue,
+  locale,
   t,
   searchInputRef,
   diffMode,
@@ -205,7 +208,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
       setInputError(null);
       onChangeRegisterValue(regKey, res.value);
     } else {
-      setInputError(res.error);
+      setInputError(localizeNumericError(res.error, locale));
     }
   };
 
@@ -228,7 +231,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
         onChangeRegisterValue(regKey, res.value);
       }
     } else {
-      setDiffInputError(res.error);
+      setDiffInputError(localizeNumericError(res.error, locale));
     }
   };
 
@@ -323,8 +326,10 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
               {t.peripheralsHeading}
             </span>
             <span className="font-mono text-slate-400">
-              {chip.peripherals.length}P ·{' '}
-              {chip.peripherals.reduce((acc, p) => acc + p.registers.length, 0)}R
+              {t.periphStats(
+                chip.peripherals.length,
+                chip.peripherals.reduce((acc, p) => acc + p.registers.length, 0)
+              )}
             </span>
           </div>
         </div>
@@ -454,7 +459,10 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                     )}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">
-                    {activeRegister.description || activePeripheral.description}
+                    {localizeHwText(
+                      activeRegister.description || activePeripheral.description,
+                      locale
+                    )}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px]">
                     {isI2c ? (
@@ -469,7 +477,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                           </span>
                           {activePeripheral.i2cAddressRange && (
                             <span className="ml-1 text-slate-500">
-                              ({activePeripheral.i2cAddressRange})
+                              ({localizeHwText(activePeripheral.i2cAddressRange, locale)})
                             </span>
                           )}
                         </span>
@@ -490,7 +498,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                           )
                         }
                         className="inline-flex items-center gap-1.5 rounded bg-[#161d29] px-2 py-0.5 text-slate-300 transition hover:bg-[#1e2738]"
-                        title="Click to copy physical address"
+                        title={t.copyAddrTooltip}
                       >
                         <span className="text-slate-500">{t.addressLabel}:</span>
                         <span className="text-cyan-300">
@@ -762,6 +770,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                 hoveredFieldName={hoveredFieldName}
                 onHoverField={setHoveredFieldName}
                 onClickBit={handleBitClick}
+                locale={locale}
                 t={t}
               />
             </section>
@@ -778,7 +787,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#1f2a3c] bg-[#0d121a] font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      <tr className="border-b border-[#1f2a3c] bg-[#0d121a] font-mono text-[10px] uppercase tracking-wider whitespace-nowrap text-slate-400">
                         <th className="px-3 py-2">{t.colBits}</th>
                         <th className="px-3 py-2">{t.colField}</th>
                         <th className="px-2 py-2">{t.colAccess}</th>
@@ -910,7 +919,7 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                                     >
                                       {!matchedEnum && (
                                         <option value="__custom__">
-                                          {formatShortHex(fVal)} (Custom)
+                                          {formatShortHex(fVal)} ({t.customValueTag})
                                         </option>
                                       )}
                                       {f.enumeratedValues.map((ev) => (
@@ -964,10 +973,10 @@ export const RegisterWorkbench: React.FC<RegisterWorkbenchProps> = ({
                               </>
                             )}
                             <td className="min-w-[160px] px-3 py-2 text-slate-400">
-                              <div>{f.description}</div>
+                              <div>{localizeHwText(f.description, locale)}</div>
                               {matchedEnum?.description && (
                                 <div className="mt-0.5 font-mono text-[10px] text-cyan-300/85">
-                                  → {matchedEnum.description}
+                                  → {localizeHwText(matchedEnum.description, locale)}
                                 </div>
                               )}
                             </td>

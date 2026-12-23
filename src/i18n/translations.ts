@@ -1,11 +1,13 @@
 export type Locale = 'en' | 'zh';
 
 export interface Translations {
+  pageTitle: string;
   appSubtitle: string;
   tabRegister: string;
   tabPinout: string;
   importSvd: string;
   loadSampleSvd: string;
+  loadSampleSvdTitle: string;
   dropSvdOverlayTitle: string;
   dropSvdOverlaySubtitle: string;
   chipSelectLabel: string;
@@ -13,12 +15,15 @@ export interface Translations {
   importedGroup: string;
   offlineBadge: string;
   shortcutsTitle: string;
+  languageSwitchLabel: string;
 
   // Register Workbench
   searchRegistersPlaceholder: string;
   peripheralsHeading: string;
+  periphStats: (peripherals: number, registers: number) => string;
   noRegistersFound: string;
   addressLabel: string;
+  copyAddrTooltip: string;
   i2cAddrLabel: string;
   regAddrLabel: string;
   widthLabel: string;
@@ -35,6 +40,7 @@ export interface Translations {
   decLabel: string;
   copyHex: string;
   copied: string;
+  customValueTag: string;
   beforeHexLabel: string;
   afterHexLabel: string;
   useResetAsBefore: string;
@@ -100,15 +106,18 @@ export interface Translations {
   downloadFile: string;
   copyContent: string;
   assignedPinsCount: (assigned: number, total: number) => string;
+  sides: Record<string, string>;
   domains: Record<string, string>;
 }
 
 const en: Translations = {
+  pageTitle: 'RegPin — Embedded Register Bitfield & Pinout Workbench',
   appSubtitle: 'Register Bitfield & Pinout Workbench',
   tabRegister: 'Register Workbench',
   tabPinout: 'SVG Pinout Studio',
   importSvd: 'Import .SVD',
   loadSampleSvd: 'Sample SVD',
+  loadSampleSvdTitle: 'Load built-in sample CMSIS-SVD (derivedFrom + Bit 31 + W1C)',
   dropSvdOverlayTitle: 'Drop CMSIS-SVD (.svd / .xml) file',
   dropSvdOverlaySubtitle: 'Parsed 100% locally in your browser — zero network upload',
   chipSelectLabel: 'Target Device',
@@ -116,11 +125,14 @@ const en: Translations = {
   importedGroup: 'Imported CMSIS-SVD',
   offlineBadge: '100% Offline',
   shortcutsTitle: 'Shortcuts: 1/2 Switch View · / Search · R Reset Register · D Toggle Diff',
+  languageSwitchLabel: 'Switch UI language',
 
   searchRegistersPlaceholder: 'Search peripheral, register, field, or 0x addr… (/)',
   peripheralsHeading: 'Peripherals',
+  periphStats: (p, r) => `${p}P · ${r}R`,
   noRegistersFound: 'No matching peripherals or registers',
   addressLabel: 'Phys Addr',
+  copyAddrTooltip: 'Click to copy physical address',
   i2cAddrLabel: 'I2C 7-bit',
   regAddrLabel: 'Reg Addr',
   widthLabel: 'Width',
@@ -137,6 +149,7 @@ const en: Translations = {
   decLabel: 'UDEC',
   copyHex: 'Copy',
   copied: 'Copied',
+  customValueTag: 'Custom',
   beforeHexLabel: 'Before (Snapshot A)',
   afterHexLabel: 'After (Snapshot B)',
   useResetAsBefore: 'Reset → A',
@@ -205,6 +218,13 @@ const en: Translations = {
   downloadFile: 'Download',
   copyContent: 'Copy',
   assignedPinsCount: (assigned, total) => `${assigned} / ${total} configured`,
+  sides: {
+    left: 'LEFT',
+    right: 'RIGHT',
+    top: 'TOP',
+    bottom: 'BOTTOM',
+    epad: 'EPAD',
+  },
   domains: {
     power: 'Power',
     gnd: 'GND',
@@ -226,11 +246,13 @@ const en: Translations = {
 };
 
 const zh: Translations = {
+  pageTitle: 'RegPin — 嵌入式寄存器位域解码 & 封装引脚规划工作台',
   appSubtitle: '寄存器位域解码 & 封装引脚规划工作台',
   tabRegister: '寄存器工作台',
   tabPinout: '封装引脚规划',
   importSvd: '导入 .SVD',
   loadSampleSvd: '示例 SVD',
+  loadSampleSvdTitle: '载入内置标准 CMSIS-SVD 示例（含 derivedFrom + Bit 31 + W1C）',
   dropSvdOverlayTitle: '松开鼠标即可解析 CMSIS-SVD (.svd / .xml) 文件',
   dropSvdOverlaySubtitle: '100% 本地浏览器解析，不上传任何文件',
   chipSelectLabel: '目标芯片',
@@ -238,11 +260,14 @@ const zh: Translations = {
   importedGroup: '已导入 CMSIS-SVD',
   offlineBadge: '纯离线运行',
   shortcutsTitle: '快捷键：1/2 切换工作台 · / 搜索 · R 复位寄存器 · D 开关快照对比',
+  languageSwitchLabel: '切换界面语言',
 
   searchRegistersPlaceholder: '模糊搜索外设、寄存器、位域或 0x 地址… (/)',
   peripheralsHeading: '外设列表',
+  periphStats: (p, r) => `${p} 外设 · ${r} 寄存器`,
   noRegistersFound: '未匹配到外设或寄存器',
   addressLabel: '物理地址',
+  copyAddrTooltip: '点击复制物理地址',
   i2cAddrLabel: 'I2C 7位地址',
   regAddrLabel: '寄存器地址',
   widthLabel: '位宽',
@@ -254,11 +279,12 @@ const zh: Translations = {
   diffModeBtn: '快照 Diff',
   exitDiffModeBtn: '退出 Diff',
   allowRoOverride: '允许点击 RO/保留位',
-  hexLabel: 'HEX',
-  binLabel: 'BIN',
+  hexLabel: 'HEX 十六进制',
+  binLabel: 'BIN 二进制',
   decLabel: '无符号十进制',
   copyHex: '复制',
   copied: '已复制',
+  customValueTag: '自定义值',
   beforeHexLabel: '变更前 (快照 A)',
   afterHexLabel: '变更后 (快照 B)',
   useResetAsBefore: '复位值 → A',
@@ -327,6 +353,13 @@ const zh: Translations = {
   downloadFile: '下载文件',
   copyContent: '复制全文',
   assignedPinsCount: (assigned, total) => `已配置 ${assigned} / ${total} 脚`,
+  sides: {
+    left: '左侧',
+    right: '右侧',
+    top: '顶部',
+    bottom: '底部',
+    epad: '中心焊盘',
+  },
   domains: {
     power: '电源',
     gnd: '地线',

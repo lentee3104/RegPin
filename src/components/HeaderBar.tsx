@@ -9,6 +9,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { ChipDefinition } from '../core/types';
+import { localizeHwText } from '../i18n/hardwareZh';
 import type { Locale, Translations } from '../i18n/translations';
 
 export type ActiveWorkspace = 'register' | 'pinout';
@@ -22,7 +23,7 @@ interface HeaderBarProps {
   onImportSvdFile: (file: File) => void;
   onLoadSampleSvd: () => void;
   locale: Locale;
-  onToggleLocale: () => void;
+  onSelectLocale: (locale: Locale) => void;
   t: Translations;
 }
 
@@ -35,7 +36,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onImportSvdFile,
   onLoadSampleSvd,
   locale,
-  onToggleLocale,
+  onSelectLocale,
   t,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -104,10 +105,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               )}
             </select>
             <span
-              title={activeChip.architecture}
+              title={localizeHwText(activeChip.architecture, locale)}
               className="hidden max-w-[190px] truncate rounded border border-[#243044] bg-[#111722] px-2 py-1 font-mono text-[11px] text-slate-400 2xl:inline-block"
             >
-              {activeChip.architecture}
+              {localizeHwText(activeChip.architecture, locale)}
             </span>
           </div>
         </div>
@@ -176,22 +177,45 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <button
             type="button"
             onClick={onLoadSampleSvd}
-            title="Load built-in sample CMSIS-SVD (derivedFrom + Bit 31 + W1C)"
+            title={t.loadSampleSvdTitle}
             className="inline-flex items-center gap-1.5 rounded-md border border-[#2c3b54] bg-[#141b26] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
           >
             <FileCode2 className="h-3.5 w-3.5 text-amber-400" />
             <span className="hidden sm:inline">{t.loadSampleSvd}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleLocale}
-            aria-label="Toggle language"
-            className="inline-flex items-center gap-1 rounded-md border border-[#2c3b54] bg-[#141b26] px-2.5 py-1.5 font-mono text-xs font-medium text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-200"
+          {/* Prominent Top-Right Bilingual Switcher (中文 | EN) */}
+          <div
+            role="group"
+            aria-label={t.languageSwitchLabel}
+            className="inline-flex items-center rounded-md border border-cyan-500/40 bg-[#0a0e14] p-0.5"
           >
-            <Globe className="h-3.5 w-3.5 text-cyan-400" />
-            <span>{locale === 'en' ? '中文' : 'EN'}</span>
-          </button>
+            <Globe className="mx-1.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+            <button
+              type="button"
+              aria-pressed={locale === 'zh'}
+              onClick={() => onSelectLocale('zh')}
+              className={`rounded px-2 py-1 text-xs font-semibold transition ${
+                locale === 'zh'
+                  ? 'bg-cyan-500/25 text-cyan-100 ring-1 ring-cyan-400/50'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              中文
+            </button>
+            <button
+              type="button"
+              aria-pressed={locale === 'en'}
+              onClick={() => onSelectLocale('en')}
+              className={`rounded px-2 py-1 font-mono text-xs font-semibold transition ${
+                locale === 'en'
+                  ? 'bg-cyan-500/25 text-cyan-100 ring-1 ring-cyan-400/50'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              EN
+            </button>
+          </div>
 
           <span
             title={t.shortcutsTitle}

@@ -14,9 +14,53 @@ interface ToastMessage {
   text: string;
 }
 
+const LOCALE_STORAGE_KEY = 'regpin-locale';
+
+function detectInitialLocale(): Locale {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang')?.toLowerCase();
+    if (urlLang === 'zh' || urlLang === 'zh-cn') return 'zh';
+    if (urlLang === 'en') return 'en';
+
+    try {
+      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (saved === 'zh' || saved === 'en') return saved;
+    } catch {
+      // Ignore storage access restrictions
+    }
+
+    if (window.navigator.language?.toLowerCase().startsWith('zh')) {
+      return 'zh';
+    }
+  }
+  return 'en';
+}
+
 export const App: React.FC = () => {
-  const [locale, setLocale] = useState<Locale>('en');
+  const [locale, setLocaleState] = useState<Locale>(detectInitialLocale);
   const t = TRANSLATIONS[locale];
+
+  const handleSelectLocale = useCallback((nextLocale: Locale) => {
+    setLocaleState(nextLocale);
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    } catch {
+      // Ignore storage access restrictions
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', nextLocale);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
+    document.title = t.pageTitle;
+  }, [locale, t.pageTitle]);
 
   const [importedChips, setImportedChips] = useState<ChipDefinition[]>([]);
   const allChips = useMemo(
@@ -209,7 +253,7 @@ export const App: React.FC = () => {
         onImportSvdFile={handleImportSvdFile}
         onLoadSampleSvd={handleLoadSampleSvd}
         locale={locale}
-        onToggleLocale={() => setLocale((l) => (l === 'en' ? 'zh' : 'en'))}
+        onSelectLocale={handleSelectLocale}
         t={t}
       />
 
@@ -248,6 +292,7 @@ export const App: React.FC = () => {
           onChangeRegisterValue={(regKey, nextVal) =>
             setRegisterValues((prev) => ({ ...prev, [regKey]: nextVal }))
           }
+          locale={locale}
           t={t}
           searchInputRef={regSearchRef}
           diffMode={diffMode}
@@ -260,6 +305,7 @@ export const App: React.FC = () => {
           onUpdateAssignment={handleUpdatePin}
           onReplaceAssignments={handleReplacePins}
           onSwitchToStm32={() => setActiveChipId(BUILTIN_CHIPS[0]!.id)}
+          locale={locale}
           t={t}
           searchInputRef={pinSearchRef}
         />

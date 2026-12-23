@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { findFieldAtBit, getBit } from '../core/bitMath';
 import type { BitWidth, RegisterField } from '../core/types';
-import type { Translations } from '../i18n/translations';
+import { localizeHwText } from '../i18n/hardwareZh';
+import type { Locale, Translations } from '../i18n/translations';
 import { getFieldColor } from '../ui/colors';
 
 interface BitGridProps {
@@ -14,6 +15,7 @@ interface BitGridProps {
   hoveredFieldName: string | null;
   onHoverField: (fieldName: string | null) => void;
   onClickBit: (bitIndex: number, owningField: RegisterField | undefined) => void;
+  locale: Locale;
   t: Translations;
 }
 
@@ -42,6 +44,7 @@ export const BitGrid: React.FC<BitGridProps> = ({
   hoveredFieldName,
   onHoverField,
   onClickBit,
+  locale,
   t,
 }) => {
   const fieldColorIndexMap = useMemo(() => {
@@ -240,7 +243,9 @@ export const BitGrid: React.FC<BitGridProps> = ({
                       gridColumn: `${span.startCol} / span ${span.spanCols}`,
                     }}
                     title={`${span.label} ${span.rangeLabel}${
-                      span.field?.description ? ` — ${span.field.description}` : ''
+                      span.field?.description
+                        ? ` — ${localizeHwText(span.field.description, locale)}`
+                        : ''
                     }`}
                     onMouseEnter={() => onHoverField(span.field?.name ?? null)}
                     onMouseLeave={() => onHoverField(null)}
