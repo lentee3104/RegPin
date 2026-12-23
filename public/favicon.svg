@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#0a0e14"/>
+  <!-- Leads -->
+  <g stroke="#22d3ee" stroke-width="3" stroke-linecap="round">
+    <line x1="20" y1="6" x2="20" y2="15"/>
+    <line x1="32" y1="6" x2="32" y2="15"/>
+    <line x1="44" y1="6" x2="44" y2="15"/>
+    <line x1="20" y1="49" x2="20" y2="58"/>
+    <line x1="32" y1="49" x2="32" y2="58"/>
+    <line x1="44" y1="49" x2="44" y2="58"/>
+    <line x1="6" y1="20" x2="15" y2="20"/>
+    <line x1="6" y1="32" x2="15" y2="32"/>
+    <line x1="6" y1="44" x2="15" y2="44"/>
+    <line x1="49" y1="20" x2="58" y2="20"/>
+    <line x1="49" y1="32" x2="58" y2="32"/>
+    <line x1="49" y1="44" x2="58" y2="44"/>
+  </g>
+  <!-- IC Package Body -->
+  <rect x="15" y="15" width="34" height="34" rx="4" fill="#161d29" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Pin 1 dot -->
+  <circle cx="22" cy="22" r="2.2" fill="#fbbf24"/>
+  <!-- Register bits motif -->
+  <rect x="22" y="30" width="5" height="9" rx="1" fill="#22d3ee"/>
+  <rect x="29.5" y="30" width="5" height="9" rx="1" fill="#34d399"/>
+  <rect x="37" y="30" width="5" height="9" rx="1" fill="#fbbf24"/>
+</svg>
